@@ -1,0 +1,160 @@
+[
+  {
+    "action": "plan-joint-draw",
+    "data": {
+      "session": "jx-closing",
+      "machines": [
+        {"id": "rcv-01", "batch": "B1"},
+        {"id": "rcv-02", "batch": "B1"},
+        {"id": "rcv-03", "batch": "B2"},
+        {"id": "rcv-04", "batch": "B3"}
+      ]
+    },
+    "expect": {
+      "status": "ready",
+      "max_guaranteed_reds": 6
+    }
+  },
+  {
+    "action": "create-joint-draw",
+    "data": {
+      "session": "jx-closing",
+      "machines": [
+        {"id": "rcv-01", "batch": "B1"},
+        {"id": "rcv-02", "batch": "B1"},
+        {"id": "rcv-03", "batch": "B2"},
+        {"id": "rcv-04", "batch": "B3"}
+      ]
+    },
+    "expect": {
+      "status": "ready"
+    }
+  },
+  {
+    "action": "draw-joint-slip",
+    "data": {
+      "session": "jx-closing",
+      "slip_no": 7,
+      "operator": "clerk-lin"
+    },
+    "expect": {
+      "drawn_slip_no": 7
+    }
+  },
+  {
+    "action": "draw-joint-slip",
+    "data": {
+      "session": "jx-closing",
+      "seed": 20261210
+    }
+  },
+  {
+    "action": "register-lamp-records",
+    "data": {
+      "session": "jx-closing",
+      "records": [
+        {"slip_no": 1, "color": "red", "observed_at": 1796890101},
+        {"slip_no": 2, "color": "red", "observed_at": 1796890102},
+        {"slip_no": 3, "color": "red", "observed_at": 1796890103},
+        {"slip_no": 4, "color": "red", "observed_at": 1796890104},
+        {"slip_no": 5, "color": "red", "observed_at": 1796890105},
+        {"slip_no": 6, "color": "red", "observed_at": 1796890106},
+        {"slip_no": 7, "color": "green", "observed_at": 1796890107},
+        {"slip_no": 8, "color": "green", "observed_at": 1796890108},
+        {"slip_no": 9, "color": "green", "observed_at": 1796890109},
+        {"slip_no": 10, "color": "green", "observed_at": 1796890110},
+        {"slip_no": 11, "color": "green", "observed_at": 1796890111},
+        {"slip_no": 12, "color": "green", "observed_at": 1796890112}
+      ]
+    },
+    "expect": {
+      "registered_count": 12
+    }
+  },
+  {
+    "action": "inspect-joint-draw",
+    "data": {
+      "session": "jx-closing"
+    },
+    "expect": {
+      "registered_count": 12,
+      "drawn_count": 2
+    }
+  },
+  {
+    "action": "review-batch-inbound",
+    "data": {
+      "session": "jx-closing"
+    },
+    "expect": {
+      "verdict": "one_batch_confirmed_bad",
+      "confirmed_bad_batches": ["B1"],
+      "inbound_batches": ["B2", "B3"]
+    }
+  },
+  {
+    "action": "create-joint-draw",
+    "data": {
+      "session": "jx-pending",
+      "machines": [
+        {"id": "rcv-01", "batch": "B1"},
+        {"id": "rcv-02", "batch": "B1"},
+        {"id": "rcv-03", "batch": "B2"},
+        {"id": "rcv-04", "batch": "B3"}
+      ]
+    },
+    "expect": {
+      "status": "ready"
+    }
+  },
+  {
+    "action": "register-lamp-records",
+    "data": {
+      "session": "jx-pending",
+      "records": [
+        {"slip_no": 7, "color": "green", "observed_at": 1796890207},
+        {"slip_no": 8, "color": "green", "observed_at": 1796890208},
+        {"slip_no": 9, "color": "green", "observed_at": 1796890209},
+        {"slip_no": 10, "color": "green", "observed_at": 1796890210},
+        {"slip_no": 11, "color": "green", "observed_at": 1796890211},
+        {"slip_no": 12, "color": "green", "observed_at": 1796890212}
+      ]
+    },
+    "expect": {
+      "registered_count": 6
+    }
+  },
+  {
+    "action": "review-batch-inbound",
+    "data": {
+      "session": "jx-pending"
+    },
+    "expect": {
+      "verdict": "one_batch_unverified",
+      "suspected_batches": ["B1"],
+      "unverified_batches": ["B1"],
+      "inbound_batches": ["B2", "B3"]
+    }
+  },
+  {
+    "action": "create-joint-draw",
+    "data": {
+      "session": "jx-five-machines",
+      "machines": [
+        {"id": "m1", "batch": "all-batch"},
+        {"id": "m2", "batch": "all-batch"},
+        {"id": "m3", "batch": "all-batch"},
+        {"id": "m4", "batch": "all-batch"},
+        {"id": "m5", "batch": "all-batch"}
+      ]
+    },
+    "error": 422
+  },
+  {
+    "action": "inspect-joint-draw",
+    "data": {
+      "session": "jx-missing"
+    },
+    "error": 404
+  }
+]

@@ -1,6 +1,7 @@
 """Connect measured operation evidence to incident reports and live decisions."""
 from . import diagnostics, dispatches, inventory, observations
 from . import hearing_pairs as rules
+from . import joint_draw
 
 
 def configure(db):
@@ -8,6 +9,7 @@ def configure(db):
     observations.configure(db)
     diagnostics.configure(db)
     dispatches.configure(db)
+    joint_draw.configure(db)
 
 
 def stage(db, data):
@@ -42,6 +44,7 @@ ACTIONS = {
     "inspect-release": dispatches.receipt_detail,
     "list-releases": dispatches.release_history,
     **getattr(rules, "ACTIONS", {}),
+    **joint_draw.ACTIONS,
 }
 
 REPLAY_ACTIONS = set()

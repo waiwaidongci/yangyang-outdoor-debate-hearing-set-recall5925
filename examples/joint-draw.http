@@ -1,0 +1,103 @@
+@base = http://127.0.0.1:19906
+
+### 1. 预演整本签与 0–12 档成本表（不落库）
+POST {{base}}/v1/actions/plan-joint-draw
+Content-Type: application/json
+
+{
+  "session": "jx-closing",
+  "machines": [
+    {"id": "rcv-01", "batch": "B1"},
+    {"id": "rcv-02", "batch": "B1"},
+    {"id": "rcv-03", "batch": "B2"},
+    {"id": "rcv-04", "batch": "B3"}
+  ]
+}
+
+### 2. 定一本实际用的签并持久化（凑不出时返回 422 joint_draw_unavailable）
+POST {{base}}/v1/actions/create-joint-draw
+Content-Type: application/json
+
+{
+  "session": "jx-closing",
+  "machines": [
+    {"id": "rcv-01", "batch": "B1"},
+    {"id": "rcv-02", "batch": "B1"},
+    {"id": "rcv-03", "batch": "B2"},
+    {"id": "rcv-04", "batch": "B3"}
+  ]
+}
+
+### 3. 摸 7 号签（也可省略 slip_no 由服务在剩余签中等可能选取）
+POST {{base}}/v1/actions/draw-joint-slip
+Content-Type: application/json
+
+{
+  "session": "jx-closing",
+  "slip_no": 7,
+  "operator": "clerk-lin"
+}
+
+### 4. 登记 1 号签实测灯色（red / green；同签同色可重复提交）
+POST {{base}}/v1/actions/register-lamp-color
+Content-Type: application/json
+
+{
+  "session": "jx-closing",
+  "slip_no": 1,
+  "color": "red",
+  "observed_at": 1796890101
+}
+
+### 5. 晚到的整批灯检记录一次补录（1–6 红、7–12 绿，对应 B1 整批坏）
+POST {{base}}/v1/actions/register-lamp-records
+Content-Type: application/json
+
+{
+  "session": "jx-closing",
+  "records": [
+    {"slip_no": 1, "color": "red"},
+    {"slip_no": 2, "color": "red"},
+    {"slip_no": 3, "color": "red"},
+    {"slip_no": 4, "color": "red"},
+    {"slip_no": 5, "color": "red"},
+    {"slip_no": 6, "color": "red"},
+    {"slip_no": 7, "color": "green"},
+    {"slip_no": 8, "color": "green"},
+    {"slip_no": 9, "color": "green"},
+    {"slip_no": 10, "color": "green"},
+    {"slip_no": 11, "color": "green"},
+    {"slip_no": 12, "color": "green"}
+  ]
+}
+
+### 6. 库管查签：整本签、每批红签数与暂扣数、灯色与剩余签
+POST {{base}}/v1/actions/inspect-joint-draw
+Content-Type: application/json
+
+{
+  "session": "jx-closing"
+}
+
+### 7. 按出厂批次办理入库复核（B1 确定坏，B2/B3 可入库）
+POST {{base}}/v1/actions/review-batch-inbound
+Content-Type: application/json
+
+{
+  "session": "jx-closing"
+}
+
+### 8. 五台机器无法均分 24 次露面：开不了签（422）
+POST {{base}}/v1/actions/open-joint-draw
+Content-Type: application/json
+
+{
+  "session": "jx-five",
+  "machines": [
+    {"id": "m1", "batch": "b"},
+    {"id": "m2", "batch": "b"},
+    {"id": "m3", "batch": "b"},
+    {"id": "m4", "batch": "b"},
+    {"id": "m5", "batch": "b"}
+  ]
+}

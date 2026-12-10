@@ -47,9 +47,10 @@ service/             业务服务包
     hearing_pairs.py   Match hearing receivers to charged, compatible cradle banks and reconcile kit counts.
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
+    joint_draw.py      联检抽签：十二公平签本枚举、0–12 红签档与暂扣成本、帕累托选签、灯色登记与批次入库判定。
     workflow.py        Connect measured operation evidence to incident reports and live decisions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+fixtures/            演示步骤及可复用业务示例输入（含 joint-draw.json 联检端到端样例）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
@@ -61,6 +62,8 @@ Makefile             test、demo 和 run 快捷命令
 
 ## 操作资料
 
-- [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
+- [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)（联检抽签示例见 [examples/joint-draw.http](examples/joint-draw.http)）
 - [端到端演示](docs/SCENARIO.md)
 - [备份与恢复](docs/OPERATIONS.md)
+
+联检抽签可单独回放：`python3 -m service --db state/joint-demo.sqlite3 demo --scenario fixtures/joint-draw.json`。该样例覆盖公平十二签、0–12 档暂扣成本表、帕累托选签、按签登记灯色（含晚到补录）、摸签与批次入库的“确定坏 / 尚未验过”区分。
