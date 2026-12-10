@@ -1,0 +1,119 @@
+@base = http://127.0.0.1:19906
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-hearing-inventory
+Content-Type: application/json
+
+{
+  "feed": "morning-sheet",
+  "rows": [
+    {
+      "id": "hearing-green",
+      "kind": "receiver",
+      "socket": "mini-a",
+      "channel": "c1",
+      "charge": 85,
+      "enabled": true,
+      "ports": 0
+    },
+    {
+      "id": "hearing-blue",
+      "kind": "receiver",
+      "socket": "mini-a",
+      "channel": "c2",
+      "charge": 91,
+      "enabled": true,
+      "ports": 0
+    },
+    {
+      "id": "bank-2",
+      "kind": "cradle",
+      "socket": "mini-a",
+      "channel": "any",
+      "charge": 85,
+      "enabled": true,
+      "ports": 2
+    },
+    {
+      "id": "bad-ports",
+      "kind": "receiver",
+      "socket": "mini-a",
+      "channel": "c1",
+      "charge": 85,
+      "enabled": true,
+      "ports": 2
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-hearing-inventory
+Content-Type: application/json
+
+{
+  "feed": "morning-sheet",
+  "expected_version": 0,
+  "reason": "核对过的交班清单"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/measure-hearing-kit-stock
+Content-Type: application/json
+
+{
+  "stream": "operator-round",
+  "inventory_version": 1,
+  "revision": 1,
+  "observed_at": 1796760000,
+  "measurements": [
+    {
+      "event": "green-check",
+      "receiver": "hearing-green",
+      "cradle": "bank-2",
+      "channel": "c1",
+      "units": 1,
+      "issued": 0,
+      "returned": 0,
+      "on_hand": 1
+    },
+    {
+      "event": "blue-check",
+      "receiver": "hearing-blue",
+      "cradle": "bank-2",
+      "channel": "c2",
+      "units": 1,
+      "issued": 0,
+      "returned": 0,
+      "on_hand": 1
+    }
+  ]
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/recall-hearing-pairs
+Content-Type: application/json
+
+{
+  "request_id": "original-plan",
+  "stream": "operator-round",
+  "channels": [
+    "c1",
+    "c2"
+  ],
+  "sets": 2,
+  "minimum_charge": 72
+}
